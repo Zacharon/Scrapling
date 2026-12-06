@@ -754,12 +754,6 @@ class Selector(SelectorsGeneration):
             if isinstance(arg, str):
                 tags.add(arg)
 
-            elif type(arg) in (list, tuple, set):
-                arg = cast(Iterable, arg)  # Type narrowing for type checkers like pyright
-                if not all(map(lambda x: isinstance(x, str), arg)):
-                    raise TypeError("Nested Iterables are not accepted, only iterables of tag names are accepted")
-                tags.update(set(arg))
-
             elif isinstance(arg, dict):
                 if not all([(isinstance(k, str) and isinstance(v, str)) for k, v in arg.items()]):
                     raise TypeError(
@@ -779,7 +773,14 @@ class Selector(SelectorsGeneration):
                     )
 
             else:
-                raise TypeError(f'Argument with type "{type(arg)}" is not accepted, please read the docs.')
+                try:
+                    tag_names = iter(arg)
+                except TypeError as exc:
+                    raise TypeError(f'Argument with type "{type(arg)}" is not accepted, please read the docs.') from exc
+                for tag_name in tag_names:
+                    if not isinstance(tag_name, str):
+                        raise TypeError("Nested Iterables are not accepted, only iterables of tag names are accepted")
+                    tags.add(tag_name)
 
         if not all([(isinstance(k, str) and isinstance(v, str)) for k, v in kwargs.items()]):
             raise TypeError("Only string values are accepted for arguments")

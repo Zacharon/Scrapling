@@ -196,6 +196,12 @@ class TestAdvancedSelectors:
         cells = page.find_all(pattern)
         assert len(cells) == 4
 
+    def test_find_all_with_tag_iterator(self) -> None:
+        """A single-use iterable selects only the requested tag names."""
+        page = Selector("<h1>Books</h1><p>In stock</p><h3>Book title</h3>")
+        matches = page.find_all(iter(["h1", "h3"]))
+        assert [element.text for element in matches] == ["Books", "Book title"]
+
     def test_text_operations_edge_cases(self, complex_html):
         """Test text operation edge cases"""
         page = Selector(complex_html)
